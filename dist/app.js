@@ -61,7 +61,21 @@ function getFlag(country) {
 }
 
 function getLocaleCountry() {
-  try { return new Intl.Locale(navigator.language).region || 'DE'; } catch { return 'DE'; }
+  const locales = [
+    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+    navigator.language,
+    Intl.DateTimeFormat().resolvedOptions().locale
+  ].filter(Boolean);
+
+  for (const locale of locales) {
+    try {
+      const parsedLocale = new Intl.Locale(locale);
+      const region = parsedLocale.region || parsedLocale.maximize().region;
+      if (region) return region;
+    } catch { /* Try the next browser or system locale. */ }
+  }
+
+  return 'US';
 }
 
 function populateCountries() {
