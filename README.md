@@ -13,6 +13,8 @@ Supported launch targets:
 
 Phone numbers stay in the browser. The static site lives in `dist/` and can be served by any local web server.
 
+When installed on a platform that supports Web Share Target, PingLink appears in the device share sheet. Sharing text, a URL, or a contact snippet containing an international phone number opens PingLink with that number prefilled.
+
 ## Preview locally
 
 ```powershell

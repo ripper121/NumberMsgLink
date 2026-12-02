@@ -56,7 +56,7 @@ function showInstalledState() {
 }
 
 function normalizeNumber(value) {
-  let raw = value.trim();
+  let raw = value.trim().replace(/\(0\)/g, '');
   if (raw.startsWith('00')) raw = raw.slice(2);
   raw = raw.replace(/^\+/, '');
   const digits = raw.replace(/\D/g, '');
@@ -65,6 +65,18 @@ function normalizeNumber(value) {
   if (digits.length > 15) return { valid: false, digits, e164: `+${digits}`, error: 'International numbers can contain at most 15 digits.' };
   if (digits.startsWith('0')) return { valid: false, digits, e164: `+${digits}`, error: 'Use the country code instead of a leading 0.' };
   return { valid: true, digits, e164: `+${digits}`, error: '' };
+}
+
+function extractSharedNumber(value) {
+  const decoded = (() => {
+    try { return decodeURIComponent(value); } catch { return value; }
+  })();
+  const candidates = decoded.match(/(?:\+|00)?\d[\d\s()./-]{5,}\d/g) || [];
+  for (const candidate of candidates) {
+    const normalized = normalizeNumber(candidate);
+    if (normalized.valid) return normalized;
+  }
+  return null;
 }
 
 function getPayload() {
@@ -159,6 +171,28 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
 }
 
+function handleShareTarget() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('share_target') !== '1') return;
+
+  const sharedContent = [params.get('text'), params.get('url'), params.get('title')]
+    .filter(Boolean)
+    .join(' ');
+  const number = extractSharedNumber(sharedContent);
+
+  history.replaceState({}, '', `${window.location.pathname}${window.location.hash}`);
+  if (!number) {
+    showToast('No phone number found in the shared content');
+    phoneInput.focus();
+    return;
+  }
+
+  phoneInput.value = number.digits;
+  updateState();
+  showToast(`Shared number ready: ${number.e164}`);
+  document.querySelector('.workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 phoneInput.addEventListener('input', updateState);
 clearPhone.addEventListener('click', () => {
   phoneInput.value = '';
@@ -195,6 +229,7 @@ if ('serviceWorker' in navigator) {
 }
 
 renderServices();
+handleShareTarget();
 
 if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
   showInstalledState();
