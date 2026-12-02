@@ -3,6 +3,7 @@ const translations = {
     pageTitle: 'PingLink — Open a chat by phone number',
     metaDescription: 'Turn any international phone number into a one-tap messenger link.',
     brandHome: 'PingLink home',
+    languageLabel: 'Language',
     install: 'Install',
     supportHeart: 'Support <span aria-hidden="true">♥</span>',
     createLink: 'Create a chat link',
@@ -56,6 +57,7 @@ const translations = {
     pageTitle: 'PingLink — Chat per Telefonnummer öffnen',
     metaDescription: 'Verwandle jede internationale Telefonnummer mit einem Fingertipp in einen Messenger-Link.',
     brandHome: 'PingLink-Startseite',
+    languageLabel: 'Sprache',
     install: 'Installieren',
     supportHeart: 'Unterstützen <span aria-hidden="true">♥</span>',
     createLink: 'Chat-Link erstellen',
@@ -108,6 +110,11 @@ const translations = {
 };
 
 function getInterfaceLanguage() {
+  try {
+    const savedLanguage = localStorage.getItem('pinglink-language');
+    if (savedLanguage === 'de' || savedLanguage === 'en') return savedLanguage;
+  } catch { /* Continue with the browser or system locale. */ }
+
   const locales = [
     ...(Array.isArray(navigator.languages) ? navigator.languages : []),
     navigator.language
@@ -123,7 +130,7 @@ function getInterfaceLanguage() {
   return 'en';
 }
 
-const interfaceLanguage = getInterfaceLanguage();
+let interfaceLanguage = getInterfaceLanguage();
 
 function translate(key, replacements = {}) {
   const template = translations[interfaceLanguage][key] ?? translations.en[key] ?? key;
@@ -136,6 +143,7 @@ function translate(key, replacements = {}) {
 function applyTranslations() {
   document.documentElement.lang = interfaceLanguage;
   document.title = translate('pageTitle');
+  languageSelect.value = interfaceLanguage;
   document.querySelectorAll('[data-i18n]').forEach(element => {
     element.textContent = translate(element.dataset.i18n);
   });
@@ -185,6 +193,7 @@ const services = [
 
 const phoneInput = document.querySelector('#phoneInput');
 const countrySelect = document.querySelector('#countrySelect');
+const languageSelect = document.querySelector('#languageSelect');
 const phoneField = document.querySelector('#phoneField');
 const phoneError = document.querySelector('#phoneError');
 const clearPhone = document.querySelector('#clearPhone');
@@ -200,10 +209,15 @@ let selectedLink = '';
 let selectedId = '';
 let deferredInstallPrompt;
 let countryEntries = [];
+let installedState = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
-const countryDisplayNames = typeof Intl.DisplayNames === 'function'
-  ? new Intl.DisplayNames([interfaceLanguage], { type: 'region' })
-  : null;
+function createCountryDisplayNames() {
+  return typeof Intl.DisplayNames === 'function'
+    ? new Intl.DisplayNames([interfaceLanguage], { type: 'region' })
+    : null;
+}
+
+let countryDisplayNames = createCountryDisplayNames();
 
 function getCountryName(country) {
   try { return countryDisplayNames?.of(country) || country; } catch { return country; }
@@ -231,14 +245,16 @@ function getLocaleCountry() {
   return 'US';
 }
 
-function populateCountries() {
+function populateCountries(countryOverride = '') {
   countryEntries = libphonenumber.getCountries()
     .map(country => ({ country, name: getCountryName(country), callingCode: libphonenumber.getCountryCallingCode(country) }))
     .sort((a, b) => a.name.localeCompare(b.name, interfaceLanguage));
   const savedCountry = localStorage.getItem('pinglink-country');
-  const preferredCountry = countryEntries.some(item => item.country === savedCountry)
-    ? savedCountry
-    : getLocaleCountry();
+  const preferredCountry = countryEntries.some(item => item.country === countryOverride)
+    ? countryOverride
+    : countryEntries.some(item => item.country === savedCountry)
+      ? savedCountry
+      : getLocaleCountry();
 
   countrySelect.replaceChildren(...countryEntries.map(item => {
     const option = document.createElement('option');
@@ -299,6 +315,25 @@ function showInstalledState() {
     button.textContent = translate('installed');
   });
   installHint.textContent = translate('installedHint');
+}
+
+function setInterfaceLanguage(language) {
+  if (language !== 'de' && language !== 'en') return;
+
+  const currentCountry = countrySelect.value;
+  interfaceLanguage = language;
+  try { localStorage.setItem('pinglink-language', language); } catch { /* Continue without persistence. */ }
+
+  countryDisplayNames = createCountryDisplayNames();
+  applyTranslations();
+  populateCountries(currentCountry);
+  renderServices();
+
+  if (selectedId) {
+    messengerGrid.querySelector(`[data-service="${selectedId}"]`)?.classList.add('selected');
+  }
+  if (deferredInstallPrompt) installHint.textContent = translate('readyToInstall');
+  if (installedState) showInstalledState();
 }
 
 function normalizeNumber(value) {
@@ -487,6 +522,7 @@ phoneInput.addEventListener('input', () => {
   syncCountryFromInternationalInput();
   updateState();
 });
+languageSelect.addEventListener('change', () => setInterfaceLanguage(languageSelect.value));
 countrySelect.addEventListener('change', () => {
   localStorage.setItem('pinglink-country', countrySelect.value);
   updateState();
@@ -523,6 +559,7 @@ installTriggers.forEach(button => button.addEventListener('click', async () => {
 
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = undefined;
+  installedState = true;
   showInstalledState();
   showToast(translate('appInstalled'));
 });
@@ -536,6 +573,4 @@ populateCountries();
 renderServices();
 handleShareTarget();
 
-if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
-  showInstalledState();
-}
+if (installedState) showInstalledState();
