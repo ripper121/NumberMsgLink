@@ -47,6 +47,7 @@ const toast = document.querySelector('#toast');
 let selectedLink = '';
 let selectedId = '';
 let deferredInstallPrompt;
+let countryEntries = [];
 
 const countryDisplayNames = typeof Intl.DisplayNames === 'function'
   ? new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' })
@@ -79,21 +80,62 @@ function getLocaleCountry() {
 }
 
 function populateCountries() {
-  const countries = libphonenumber.getCountries()
+  countryEntries = libphonenumber.getCountries()
     .map(country => ({ country, name: getCountryName(country), callingCode: libphonenumber.getCountryCallingCode(country) }))
     .sort((a, b) => a.name.localeCompare(b.name, navigator.language));
   const savedCountry = localStorage.getItem('pinglink-country');
-  const preferredCountry = countries.some(item => item.country === savedCountry)
+  const preferredCountry = countryEntries.some(item => item.country === savedCountry)
     ? savedCountry
     : getLocaleCountry();
 
-  countrySelect.replaceChildren(...countries.map(item => {
+  countrySelect.replaceChildren(...countryEntries.map(item => {
     const option = document.createElement('option');
     option.value = item.country;
     option.textContent = `${getFlag(item.country)} ${item.name} (+${item.callingCode})`;
     return option;
   }));
-  countrySelect.value = countries.some(item => item.country === preferredCountry) ? preferredCountry : 'DE';
+  countrySelect.value = countryEntries.some(item => item.country === preferredCountry) ? preferredCountry : 'US';
+  showSelectedCallingCode();
+}
+
+function showCountryChoices() {
+  for (const item of countryEntries) {
+    const option = countrySelect.querySelector(`option[value="${item.country}"]`);
+    if (option) option.textContent = `${getFlag(item.country)} ${item.name} (+${item.callingCode})`;
+  }
+}
+
+function showSelectedCallingCode() {
+  showCountryChoices();
+  const selected = countryEntries.find(item => item.country === countrySelect.value);
+  const option = countrySelect.selectedOptions[0];
+  if (!selected || !option) return;
+  option.textContent = `+${selected.callingCode}`;
+  countrySelect.setAttribute('aria-label', `Country code +${selected.callingCode}, ${selected.name}`);
+}
+
+function selectCountry(country) {
+  if (!countryEntries.some(item => item.country === country)) return false;
+  countrySelect.value = country;
+  showSelectedCallingCode();
+  return true;
+}
+
+function countryFromCallingCode(value) {
+  const raw = value.trim();
+  if (!raw.startsWith('+') && !raw.startsWith('00')) return '';
+  const digits = (raw.startsWith('+') ? raw.slice(1) : raw.slice(2)).replace(/\D/g, '');
+  if (!digits) return '';
+
+  const matches = countryEntries
+    .filter(item => digits.startsWith(item.callingCode))
+    .sort((a, b) => b.callingCode.length - a.callingCode.length);
+  if (!matches.length) return '';
+
+  const longestCode = matches[0].callingCode;
+  const longestMatches = matches.filter(item => item.callingCode === longestCode);
+  const currentMatch = longestMatches.find(item => item.country === countrySelect.value);
+  return (currentMatch || longestMatches[0]).country;
 }
 
 function showInstalledState() {
@@ -136,15 +178,20 @@ function syncCountryFromInternationalInput() {
   if (!raw.startsWith('+') && !raw.startsWith('00')) return;
   try {
     const parsed = libphonenumber.parsePhoneNumberFromString(raw.startsWith('00') ? `+${raw.slice(2)}` : raw);
-    if (parsed?.country && countrySelect.value !== parsed.country) countrySelect.value = parsed.country;
+    if (parsed?.country) {
+      selectCountry(parsed.country);
+      return;
+    }
   } catch { /* Keep the selected country for incomplete input. */ }
+  const callingCodeCountry = countryFromCallingCode(raw);
+  if (callingCodeCountry) selectCountry(callingCodeCountry);
 }
 
 function setInternationalNumber(value) {
   try {
     const parsed = libphonenumber.parsePhoneNumberFromString(value);
     if (parsed) {
-      if (parsed.country) countrySelect.value = parsed.country;
+      if (parsed.country) selectCountry(parsed.country);
       phoneInput.value = parsed.nationalNumber;
       return;
     }
@@ -285,7 +332,13 @@ phoneInput.addEventListener('input', () => {
 countrySelect.addEventListener('change', () => {
   localStorage.setItem('pinglink-country', countrySelect.value);
   updateState();
+  setTimeout(showSelectedCallingCode, 0);
 });
+countrySelect.addEventListener('pointerdown', showCountryChoices);
+countrySelect.addEventListener('keydown', event => {
+  if (['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) showCountryChoices();
+});
+countrySelect.addEventListener('blur', showSelectedCallingCode);
 clearPhone.addEventListener('click', () => {
   phoneInput.value = '';
   updateState();
