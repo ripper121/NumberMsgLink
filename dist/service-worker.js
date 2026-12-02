@@ -1,4 +1,4 @@
-const CACHE = 'pinglink-v7';
+const CACHE = 'pinglink-v8';
 const APP_SHELL = [
   './',
   './index.html',
