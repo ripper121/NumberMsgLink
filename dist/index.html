@@ -50,12 +50,12 @@
       <form id="linkForm" novalidate>
         <label for="phoneInput">Phone number</label>
         <div class="phone-field" id="phoneField">
-          <span aria-hidden="true">+</span>
-          <input id="phoneInput" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="49 151 23456789" aria-describedby="phoneHint phoneError">
+          <select id="countrySelect" aria-label="Country and calling code"></select>
+          <input id="phoneInput" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="151 23456789" aria-describedby="phoneHint phoneError">
           <button class="clear-button hidden" id="clearPhone" type="button" aria-label="Clear phone number">×</button>
         </div>
         <div class="field-meta">
-          <span id="phoneHint">Include the country code. Spaces and punctuation are fine.</span>
+          <span id="phoneHint">Choose a country, then enter the number. International numbers with + also work.</span>
           <span class="error-text" id="phoneError" role="alert"></span>
         </div>
 
@@ -115,6 +115,7 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/libphonenumber-min.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

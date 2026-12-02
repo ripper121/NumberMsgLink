@@ -32,6 +32,7 @@ const services = [
 ];
 
 const phoneInput = document.querySelector('#phoneInput');
+const countrySelect = document.querySelector('#countrySelect');
 const phoneField = document.querySelector('#phoneField');
 const phoneError = document.querySelector('#phoneError');
 const clearPhone = document.querySelector('#clearPhone');
@@ -47,6 +48,40 @@ let selectedLink = '';
 let selectedId = '';
 let deferredInstallPrompt;
 
+const countryDisplayNames = typeof Intl.DisplayNames === 'function'
+  ? new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' })
+  : null;
+
+function getCountryName(country) {
+  try { return countryDisplayNames?.of(country) || country; } catch { return country; }
+}
+
+function getFlag(country) {
+  return country.replace(/./g, character => String.fromCodePoint(127397 + character.charCodeAt(0)));
+}
+
+function getLocaleCountry() {
+  try { return new Intl.Locale(navigator.language).region || 'DE'; } catch { return 'DE'; }
+}
+
+function populateCountries() {
+  const countries = libphonenumber.getCountries()
+    .map(country => ({ country, name: getCountryName(country), callingCode: libphonenumber.getCountryCallingCode(country) }))
+    .sort((a, b) => a.name.localeCompare(b.name, navigator.language));
+  const savedCountry = localStorage.getItem('pinglink-country');
+  const preferredCountry = countries.some(item => item.country === savedCountry)
+    ? savedCountry
+    : getLocaleCountry();
+
+  countrySelect.replaceChildren(...countries.map(item => {
+    const option = document.createElement('option');
+    option.value = item.country;
+    option.textContent = `${getFlag(item.country)} ${item.name} (+${item.callingCode})`;
+    return option;
+  }));
+  countrySelect.value = countries.some(item => item.country === preferredCountry) ? preferredCountry : 'DE';
+}
+
 function showInstalledState() {
   installTriggers.forEach(button => {
     button.disabled = true;
@@ -57,14 +92,50 @@ function showInstalledState() {
 
 function normalizeNumber(value) {
   let raw = value.trim().replace(/\(0\)/g, '');
-  if (raw.startsWith('00')) raw = raw.slice(2);
+  const isInternational = raw.startsWith('+') || raw.startsWith('00');
+  if (raw.startsWith('00')) raw = `+${raw.slice(2)}`;
+
+  try {
+    const parsed = libphonenumber.parsePhoneNumberFromString(raw, countrySelect.value);
+    if (parsed) {
+      const digits = parsed.number.slice(1);
+      if (digits.length < 7) return { valid: false, digits, e164: parsed.number, error: 'That number looks too short.' };
+      if (digits.length > 15) return { valid: false, digits, e164: parsed.number, error: 'International numbers can contain at most 15 digits.' };
+      return { valid: true, digits, e164: parsed.number, error: '', country: parsed.country || countrySelect.value, nationalNumber: parsed.nationalNumber };
+    }
+  } catch { /* Fall back to digit normalization below. */ }
+
   raw = raw.replace(/^\+/, '');
-  const digits = raw.replace(/\D/g, '');
+  let digits = raw.replace(/\D/g, '');
   if (!digits) return { valid: false, digits: '', e164: '', error: '' };
+  if (!isInternational) {
+    digits = digits.replace(/^0+/, '');
+    digits = `${libphonenumber.getCountryCallingCode(countrySelect.value)}${digits}`;
+  }
   if (digits.length < 7) return { valid: false, digits, e164: `+${digits}`, error: 'That number looks too short.' };
   if (digits.length > 15) return { valid: false, digits, e164: `+${digits}`, error: 'International numbers can contain at most 15 digits.' };
-  if (digits.startsWith('0')) return { valid: false, digits, e164: `+${digits}`, error: 'Use the country code instead of a leading 0.' };
   return { valid: true, digits, e164: `+${digits}`, error: '' };
+}
+
+function syncCountryFromInternationalInput() {
+  const raw = phoneInput.value.trim();
+  if (!raw.startsWith('+') && !raw.startsWith('00')) return;
+  try {
+    const parsed = libphonenumber.parsePhoneNumberFromString(raw.startsWith('00') ? `+${raw.slice(2)}` : raw);
+    if (parsed?.country && countrySelect.value !== parsed.country) countrySelect.value = parsed.country;
+  } catch { /* Keep the selected country for incomplete input. */ }
+}
+
+function setInternationalNumber(value) {
+  try {
+    const parsed = libphonenumber.parsePhoneNumberFromString(value);
+    if (parsed) {
+      if (parsed.country) countrySelect.value = parsed.country;
+      phoneInput.value = parsed.nationalNumber;
+      return;
+    }
+  } catch { /* Use the raw number as a fallback. */ }
+  phoneInput.value = value.replace(/^\+/, '');
 }
 
 function extractSharedNumber(value) {
@@ -187,13 +258,20 @@ function handleShareTarget() {
     return;
   }
 
-  phoneInput.value = number.digits;
+  setInternationalNumber(number.e164);
   updateState();
   showToast(`Shared number ready: ${number.e164}`);
   document.querySelector('.workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-phoneInput.addEventListener('input', updateState);
+phoneInput.addEventListener('input', () => {
+  syncCountryFromInternationalInput();
+  updateState();
+});
+countrySelect.addEventListener('change', () => {
+  localStorage.setItem('pinglink-country', countrySelect.value);
+  updateState();
+});
 clearPhone.addEventListener('click', () => {
   phoneInput.value = '';
   updateState();
@@ -228,6 +306,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
 }
 
+populateCountries();
 renderServices();
 handleShareTarget();
 

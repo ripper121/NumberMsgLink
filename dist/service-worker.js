@@ -1,9 +1,11 @@
-const CACHE = 'pinglink-v3';
+const CACHE = 'pinglink-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './vendor/libphonenumber-min.js',
+  './vendor/LICENSE-libphonenumber-js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
