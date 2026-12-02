@@ -1,31 +1,189 @@
+const translations = {
+  en: {
+    pageTitle: 'PingLink — Open a chat by phone number',
+    metaDescription: 'Turn any international phone number into a one-tap messenger link.',
+    brandHome: 'PingLink home',
+    install: 'Install',
+    supportHeart: 'Support <span aria-hidden="true">♥</span>',
+    eyebrow: 'NUMBER → CONVERSATION',
+    heroTitle: 'One number.<br><em>Every chat app.</em>',
+    heroCopy: 'Paste an international phone number, choose a messenger, and jump straight into the conversation.',
+    createLink: 'Create a chat link',
+    formTitle: 'Who do you want to message?',
+    privacyPill: '<i></i> Stays on this device',
+    phoneNumber: 'Phone number',
+    countryCallingCode: 'Country and calling code',
+    countryCodeLabel: 'Country code +{code}, {country}',
+    clearPhone: 'Clear phone number',
+    phoneHint: 'Choose a country, then enter the number. International numbers with + also work.',
+    openWith: 'Open with',
+    enterNumber: 'Enter a number to activate',
+    readyFor: 'Ready for {number}',
+    selectedLink: 'Selected link',
+    copy: 'Copy',
+    supportedServices: 'Supported services',
+    supportedTitle: 'Six direct routes.<br>Zero saved contacts.',
+    factFormatTitle: 'International format',
+    factFormatCopy: 'Use a country code such as +49 or +1. PingLink removes spaces, brackets, and dashes for you.',
+    factLinksTitle: 'App-aware links',
+    factLinksCopy: 'Universal links open the web fallback where available. App-only links need the messenger installed.',
+    factPrivacyTitle: 'Private by design',
+    factPrivacyCopy: 'Your phone number is processed only in your browser and is never uploaded by PingLink.',
+    installApp: 'Install the app',
+    installTitle: 'Keep every messenger one tap away.',
+    installCopy: 'Add PingLink to your home screen for the fastest route from a phone number to a new conversation. Once installed, share phone numbers or contact text directly to PingLink.',
+    installPingLink: 'Install PingLink',
+    installHint: 'Available in supported browsers.',
+    footerNav: 'Legal and support links',
+    legalNotice: 'Legal notice',
+    disclaimer: 'Not affiliated with the listed messenger providers. Logos and names belong to their respective owners.',
+    serviceWebApp: 'Web + app',
+    serviceSignal: 'Web handoff · privacy may restrict',
+    serviceViber: 'App required · phone deep link',
+    serviceSkype: 'Legacy app link · support varies',
+    serviceSmsName: 'SMS / Messages',
+    serviceSms: 'Uses your default messaging app',
+    installed: 'Installed',
+    installedHint: 'PingLink is installed on this device.',
+    tooShort: 'That number looks too short.',
+    tooLong: 'International numbers can contain at most 15 digits.',
+    linkCopied: 'Link copied',
+    noSharedNumber: 'No phone number found in the shared content',
+    sharedReady: 'Shared number ready: {number}',
+    readyToInstall: 'Ready to install on this device.',
+    iosInstall: 'In Safari: Share → Add to Home Screen',
+    browserInstall: 'Use your browser menu → Install PingLink',
+    appInstalled: 'PingLink installed'
+  },
+  de: {
+    pageTitle: 'PingLink — Chat per Telefonnummer öffnen',
+    metaDescription: 'Verwandle jede internationale Telefonnummer mit einem Fingertipp in einen Messenger-Link.',
+    brandHome: 'PingLink-Startseite',
+    install: 'Installieren',
+    supportHeart: 'Unterstützen <span aria-hidden="true">♥</span>',
+    eyebrow: 'NUMMER → UNTERHALTUNG',
+    heroTitle: 'Eine Nummer.<br><em>Jeder Messenger.</em>',
+    heroCopy: 'Füge eine internationale Telefonnummer ein, wähle einen Messenger und starte direkt die Unterhaltung.',
+    createLink: 'Chat-Link erstellen',
+    formTitle: 'Wem möchtest du schreiben?',
+    privacyPill: '<i></i> Bleibt auf diesem Gerät',
+    phoneNumber: 'Telefonnummer',
+    countryCallingCode: 'Land und Ländervorwahl',
+    countryCodeLabel: 'Ländervorwahl +{code}, {country}',
+    clearPhone: 'Telefonnummer löschen',
+    phoneHint: 'Wähle ein Land und gib dann die Nummer ein. Internationale Nummern mit + funktionieren ebenfalls.',
+    openWith: 'Öffnen mit',
+    enterNumber: 'Nummer eingeben, um die Auswahl zu aktivieren',
+    readyFor: 'Bereit für {number}',
+    selectedLink: 'Ausgewählter Link',
+    copy: 'Kopieren',
+    supportedServices: 'Unterstützte Dienste',
+    supportedTitle: 'Sechs direkte Wege.<br>Null gespeicherte Kontakte.',
+    factFormatTitle: 'Internationales Format',
+    factFormatCopy: 'Verwende eine Ländervorwahl wie +49 oder +1. PingLink entfernt Leerzeichen, Klammern und Bindestriche automatisch.',
+    factLinksTitle: 'App-kompatible Links',
+    factLinksCopy: 'Universelle Links öffnen, falls verfügbar, die Webversion. Reine App-Links benötigen den installierten Messenger.',
+    factPrivacyTitle: 'Privatsphäre inklusive',
+    factPrivacyCopy: 'Deine Telefonnummer wird nur in deinem Browser verarbeitet und niemals von PingLink hochgeladen.',
+    installApp: 'App installieren',
+    installTitle: 'Jeder Messenger nur einen Fingertipp entfernt.',
+    installCopy: 'Füge PingLink zum Startbildschirm hinzu, um besonders schnell von einer Telefonnummer zu einer neuen Unterhaltung zu gelangen. Nach der Installation kannst du Telefonnummern oder Kontakttexte direkt mit PingLink teilen.',
+    installPingLink: 'PingLink installieren',
+    installHint: 'In unterstützten Browsern verfügbar.',
+    footerNav: 'Rechtliche Hinweise und Support',
+    legalNotice: 'Impressum',
+    disclaimer: 'Keine Verbindung zu den aufgeführten Messenger-Anbietern. Logos und Namen gehören den jeweiligen Eigentümern.',
+    serviceWebApp: 'Web + App',
+    serviceSignal: 'Web-Weiterleitung · Privatsphäre kann Zugriff einschränken',
+    serviceViber: 'App erforderlich · direkter Telefon-Link',
+    serviceSkype: 'Älterer App-Link · Unterstützung variiert',
+    serviceSmsName: 'SMS / Nachrichten',
+    serviceSms: 'Verwendet deine Standard-Nachrichten-App',
+    installed: 'Installiert',
+    installedHint: 'PingLink ist auf diesem Gerät installiert.',
+    tooShort: 'Diese Nummer scheint zu kurz zu sein.',
+    tooLong: 'Internationale Nummern dürfen höchstens 15 Ziffern enthalten.',
+    linkCopied: 'Link kopiert',
+    noSharedNumber: 'Im geteilten Inhalt wurde keine Telefonnummer gefunden',
+    sharedReady: 'Geteilte Nummer bereit: {number}',
+    readyToInstall: 'Bereit zur Installation auf diesem Gerät.',
+    iosInstall: 'In Safari: Teilen → Zum Home-Bildschirm',
+    browserInstall: 'Browsermenü öffnen → PingLink installieren',
+    appInstalled: 'PingLink installiert'
+  }
+};
+
+function getInterfaceLanguage() {
+  const locales = [
+    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+    navigator.language
+  ].filter(Boolean);
+
+  for (const locale of locales) {
+    try {
+      const language = new Intl.Locale(locale).language;
+      if (language === 'de' || language === 'en') return language;
+    } catch { /* Try the next browser or system locale. */ }
+  }
+
+  return 'en';
+}
+
+const interfaceLanguage = getInterfaceLanguage();
+
+function translate(key, replacements = {}) {
+  const template = translations[interfaceLanguage][key] ?? translations.en[key] ?? key;
+  return Object.entries(replacements).reduce(
+    (value, [name, replacement]) => value.replaceAll(`{${name}}`, replacement),
+    template
+  );
+}
+
+function applyTranslations() {
+  document.documentElement.lang = interfaceLanguage;
+  document.title = translate('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    element.textContent = translate(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(element => {
+    element.innerHTML = translate(element.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+    element.setAttribute('aria-label', translate(element.dataset.i18nAriaLabel));
+  });
+  document.querySelectorAll('[data-i18n-content]').forEach(element => {
+    element.setAttribute('content', translate(element.dataset.i18nContent));
+  });
+}
+
 const services = [
   {
-    id: 'whatsapp', name: 'WhatsApp', note: 'Web + app', color: '#25D366',
+    id: 'whatsapp', name: 'WhatsApp', noteKey: 'serviceWebApp', color: '#25D366',
     icon: 'assets/whatsapp.png', fallback: 'W',
     build: ({ digits }) => `https://wa.me/${digits}`
   },
   {
-    id: 'telegram', name: 'Telegram', note: 'Web + app', color: '#2AABEE',
+    id: 'telegram', name: 'Telegram', noteKey: 'serviceWebApp', color: '#2AABEE',
     icon: 'assets/telegram.svg', fallback: 'T',
     build: ({ digits }) => `https://t.me/+${digits}`
   },
   {
-    id: 'signal', name: 'Signal', note: 'Web handoff · privacy may restrict', color: '#3A76F0',
+    id: 'signal', name: 'Signal', noteKey: 'serviceSignal', color: '#3A76F0',
     icon: 'assets/signal.svg', fallback: 'S',
     build: ({ e164 }) => `https://signal.me/#p/${e164}`
   },
   {
-    id: 'viber', name: 'Viber', note: 'App required · phone deep link', color: '#7360F2',
+    id: 'viber', name: 'Viber', noteKey: 'serviceViber', color: '#7360F2',
     icon: 'assets/viber.svg', fallback: 'V',
     build: ({ e164 }) => `viber://chat?number=${encodeURIComponent(e164)}`
   },
   {
-    id: 'skype', name: 'Skype', note: 'Legacy app link · support varies', color: '#00AFF0',
+    id: 'skype', name: 'Skype', noteKey: 'serviceSkype', color: '#00AFF0',
     icon: 'assets/skype.svg', fallback: 'S',
     build: ({ e164 }) => `skype:${e164}?chat`
   },
   {
-    id: 'sms', name: 'SMS / Messages', note: 'Uses your default messaging app', color: '#34C759',
+    id: 'sms', nameKey: 'serviceSmsName', noteKey: 'serviceSms', color: '#34C759',
     icon: 'assets/messages.svg', fallback: 'M',
     build: ({ e164 }) => `sms:${e164}`
   }
@@ -50,7 +208,7 @@ let deferredInstallPrompt;
 let countryEntries = [];
 
 const countryDisplayNames = typeof Intl.DisplayNames === 'function'
-  ? new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' })
+  ? new Intl.DisplayNames([interfaceLanguage], { type: 'region' })
   : null;
 
 function getCountryName(country) {
@@ -82,7 +240,7 @@ function getLocaleCountry() {
 function populateCountries() {
   countryEntries = libphonenumber.getCountries()
     .map(country => ({ country, name: getCountryName(country), callingCode: libphonenumber.getCountryCallingCode(country) }))
-    .sort((a, b) => a.name.localeCompare(b.name, navigator.language));
+    .sort((a, b) => a.name.localeCompare(b.name, interfaceLanguage));
   const savedCountry = localStorage.getItem('pinglink-country');
   const preferredCountry = countryEntries.some(item => item.country === savedCountry)
     ? savedCountry
@@ -111,7 +269,10 @@ function showSelectedCallingCode() {
   const option = countrySelect.selectedOptions[0];
   if (!selected || !option) return;
   option.textContent = `+${selected.callingCode}`;
-  countrySelect.setAttribute('aria-label', `Country code +${selected.callingCode}, ${selected.name}`);
+  countrySelect.setAttribute('aria-label', translate('countryCodeLabel', {
+    code: selected.callingCode,
+    country: selected.name
+  }));
 }
 
 function selectCountry(country) {
@@ -141,9 +302,9 @@ function countryFromCallingCode(value) {
 function showInstalledState() {
   installTriggers.forEach(button => {
     button.disabled = true;
-    button.textContent = 'Installed';
+    button.textContent = translate('installed');
   });
-  installHint.textContent = 'PingLink is installed on this device.';
+  installHint.textContent = translate('installedHint');
 }
 
 function normalizeNumber(value) {
@@ -155,8 +316,8 @@ function normalizeNumber(value) {
     const parsed = libphonenumber.parsePhoneNumberFromString(raw, countrySelect.value);
     if (parsed) {
       const digits = parsed.number.slice(1);
-      if (digits.length < 7) return { valid: false, digits, e164: parsed.number, error: 'That number looks too short.' };
-      if (digits.length > 15) return { valid: false, digits, e164: parsed.number, error: 'International numbers can contain at most 15 digits.' };
+      if (digits.length < 7) return { valid: false, digits, e164: parsed.number, error: translate('tooShort') };
+      if (digits.length > 15) return { valid: false, digits, e164: parsed.number, error: translate('tooLong') };
       return { valid: true, digits, e164: parsed.number, error: '', country: parsed.country || countrySelect.value, nationalNumber: parsed.nationalNumber };
     }
   } catch { /* Fall back to digit normalization below. */ }
@@ -168,8 +329,8 @@ function normalizeNumber(value) {
     digits = digits.replace(/^0+/, '');
     digits = `${libphonenumber.getCountryCallingCode(countrySelect.value)}${digits}`;
   }
-  if (digits.length < 7) return { valid: false, digits, e164: `+${digits}`, error: 'That number looks too short.' };
-  if (digits.length > 15) return { valid: false, digits, e164: `+${digits}`, error: 'International numbers can contain at most 15 digits.' };
+  if (digits.length < 7) return { valid: false, digits, e164: `+${digits}`, error: translate('tooShort') };
+  if (digits.length > 15) return { valid: false, digits, e164: `+${digits}`, error: translate('tooLong') };
   return { valid: true, digits, e164: `+${digits}`, error: '' };
 }
 
@@ -216,6 +377,7 @@ function getPayload() {
 }
 
 function makeCard(service) {
+  const serviceName = service.nameKey ? translate(service.nameKey) : service.name;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'messenger-card';
@@ -225,7 +387,7 @@ function makeCard(service) {
     <span class="messenger-icon" style="--brand:${service.color}">
       <img src="${service.icon}" alt="" loading="lazy">
     </span>
-    <span class="messenger-copy"><strong>${service.name}</strong><small>${service.note}</small></span>`;
+    <span class="messenger-copy"><strong>${serviceName}</strong><small>${translate(service.noteKey)}</small></span>`;
   const img = button.querySelector('img');
   img.addEventListener('error', () => {
     const icon = img.parentElement;
@@ -247,7 +409,9 @@ function updateState() {
   phoneField.classList.toggle('invalid', hasInput && !payload.valid && Boolean(payload.error));
   phoneError.textContent = hasInput ? payload.error : '';
   clearPhone.classList.toggle('hidden', !hasInput);
-  readyLabel.textContent = payload.valid ? `Ready for ${payload.e164}` : 'Enter a number to activate';
+  readyLabel.textContent = payload.valid
+    ? translate('readyFor', { number: payload.e164 })
+    : translate('enterNumber');
   messengerGrid.querySelectorAll('button').forEach(button => { button.disabled = !payload.valid; });
 
   if (selectedId && payload.valid) {
@@ -280,7 +444,7 @@ async function copySelectedLink() {
   if (!selectedLink) return;
   try {
     await navigator.clipboard.writeText(selectedLink);
-    showToast('Link copied');
+    showToast(translate('linkCopied'));
   } catch {
     const helper = document.createElement('textarea');
     helper.value = selectedLink;
@@ -291,7 +455,7 @@ async function copySelectedLink() {
     helper.select();
     document.execCommand('copy');
     helper.remove();
-    showToast('Link copied');
+    showToast(translate('linkCopied'));
   }
 }
 
@@ -314,14 +478,14 @@ function handleShareTarget() {
 
   history.replaceState({}, '', `${window.location.pathname}${window.location.hash}`);
   if (!number) {
-    showToast('No phone number found in the shared content');
+    showToast(translate('noSharedNumber'));
     phoneInput.focus();
     return;
   }
 
   setInternationalNumber(number.e164);
   updateState();
-  showToast(`Shared number ready: ${number.e164}`);
+  showToast(translate('sharedReady', { number: number.e164 }));
   document.querySelector('.workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -349,7 +513,7 @@ copyLinkButton.addEventListener('click', copySelectedLink);
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  installHint.textContent = 'Ready to install on this device.';
+  installHint.textContent = translate('readyToInstall');
 });
 
 installTriggers.forEach(button => button.addEventListener('click', async () => {
@@ -360,19 +524,20 @@ installTriggers.forEach(button => button.addEventListener('click', async () => {
     return;
   }
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  showToast(isIos ? 'In Safari: Share → Add to Home Screen' : 'Use your browser menu → Install PingLink');
+  showToast(isIos ? translate('iosInstall') : translate('browserInstall'));
 }));
 
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = undefined;
   showInstalledState();
-  showToast('PingLink installed');
+  showToast(translate('appInstalled'));
 });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
 }
 
+applyTranslations();
 populateCountries();
 renderServices();
 handleShareTarget();
