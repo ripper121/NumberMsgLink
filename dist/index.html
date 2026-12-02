@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101423">
+  <meta name="description" content="Turn any international phone number into a one-tap messenger link.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PingLink">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>PingLink — Open a chat by phone number</title>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="PingLink home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M8.5 9.5h15v10h-8l-5 4v-4h-2z"/><path d="m14 12 4 2-4 2z"/></svg>
+      </span>
+      <span>PingLink</span>
+    </a>
+    <button class="install-button hidden" id="installButton" type="button">Install app</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">NUMBER → CONVERSATION</span>
+      <h1>One number.<br><em>Every chat app.</em></h1>
+      <p>Paste an international phone number, choose a messenger, and jump straight into the conversation.</p>
+    </section>
+
+    <section class="workspace" aria-labelledby="formTitle">
+      <div class="workspace-heading">
+        <div>
+          <span class="section-label">Create a chat link</span>
+          <h2 id="formTitle">Who do you want to message?</h2>
+        </div>
+        <span class="privacy-pill"><i></i> Stays on this device</span>
+      </div>
+
+      <form id="linkForm" novalidate>
+        <label for="phoneInput">Phone number</label>
+        <div class="phone-field" id="phoneField">
+          <span aria-hidden="true">+</span>
+          <input id="phoneInput" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="49 151 23456789" aria-describedby="phoneHint phoneError">
+          <button class="clear-button hidden" id="clearPhone" type="button" aria-label="Clear phone number">×</button>
+        </div>
+        <div class="field-meta">
+          <span id="phoneHint">Include the country code. Spaces and punctuation are fine.</span>
+          <span class="error-text" id="phoneError" role="alert"></span>
+        </div>
+
+        <label for="messageInput">Message <span>Optional</span></label>
+        <textarea id="messageInput" name="message" rows="3" maxlength="500" placeholder="Hi! I’m reaching out about…"></textarea>
+        <div class="field-meta">
+          <span>Prefilled in WhatsApp, Telegram, and SMS.</span>
+          <span id="characterCount">0 / 500</span>
+        </div>
+      </form>
+
+      <div class="messenger-heading">
+        <h3>Open with</h3>
+        <span id="readyLabel">Enter a number to activate</span>
+      </div>
+      <div class="messenger-grid" id="messengerGrid" aria-live="polite"></div>
+
+      <div class="link-preview hidden" id="linkPreview">
+        <div>
+          <span>Selected link</span>
+          <code id="linkPreviewText"></code>
+        </div>
+        <button id="copyLinkButton" type="button">Copy</button>
+      </div>
+    </section>
+
+    <section class="supported" aria-labelledby="supportedTitle">
+      <div class="section-intro">
+        <span class="section-label">Supported services</span>
+        <h2 id="supportedTitle">Six direct routes.<br>Zero saved contacts.</h2>
+      </div>
+      <div class="facts">
+        <article><span>01</span><h3>International format</h3><p>Use a country code such as +49 or +1. PingLink removes spaces, brackets, and dashes for you.</p></article>
+        <article><span>02</span><h3>App-aware links</h3><p>Universal links open the web fallback where available. App-only links need the messenger installed.</p></article>
+        <article><span>03</span><h3>Private by design</h3><p>Your phone number and message are processed only in your browser and are never uploaded by PingLink.</p></article>
+      </div>
+    </section>
+
+    <section class="notice">
+      <div class="notice-icon" aria-hidden="true">i</div>
+      <div>
+        <h2>Why not Messenger, Instagram, LINE, WeChat, or KakaoTalk?</h2>
+        <p>Those services do not offer a reliable public link that starts a private chat from any phone number. They usually require a username, profile link, QR code, or saved contact.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>PingLink</span>
+    <p>Not affiliated with the listed messenger providers. Logos and names belong to their respective owners.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
