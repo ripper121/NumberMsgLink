@@ -1,13 +1,13 @@
 const services = [
   {
-    id: 'whatsapp', name: 'WhatsApp', note: 'Web + app · message supported', color: '#25D366',
+    id: 'whatsapp', name: 'WhatsApp', note: 'Web + app', color: '#25D366',
     icon: 'assets/whatsapp.png', fallback: 'W',
-    build: ({ digits, message }) => `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`
+    build: ({ digits }) => `https://wa.me/${digits}`
   },
   {
-    id: 'telegram', name: 'Telegram', note: 'Web + app · message supported', color: '#2AABEE',
+    id: 'telegram', name: 'Telegram', note: 'Web + app', color: '#2AABEE',
     icon: 'assets/telegram.svg', fallback: 'T',
-    build: ({ digits, message }) => `https://t.me/+${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`
+    build: ({ digits }) => `https://t.me/+${digits}`
   },
   {
     id: 'signal', name: 'Signal', note: 'Web handoff · privacy may restrict', color: '#3A76F0',
@@ -27,26 +27,33 @@ const services = [
   {
     id: 'sms', name: 'SMS / Messages', note: 'Uses your default messaging app', color: '#34C759',
     icon: 'assets/messages.svg', fallback: 'M',
-    build: ({ e164, message }) => `sms:${e164}${message ? `?body=${encodeURIComponent(message)}` : ''}`
+    build: ({ e164 }) => `sms:${e164}`
   }
 ];
 
 const phoneInput = document.querySelector('#phoneInput');
-const messageInput = document.querySelector('#messageInput');
 const phoneField = document.querySelector('#phoneField');
 const phoneError = document.querySelector('#phoneError');
 const clearPhone = document.querySelector('#clearPhone');
-const characterCount = document.querySelector('#characterCount');
 const messengerGrid = document.querySelector('#messengerGrid');
 const readyLabel = document.querySelector('#readyLabel');
 const linkPreview = document.querySelector('#linkPreview');
 const linkPreviewText = document.querySelector('#linkPreviewText');
 const copyLinkButton = document.querySelector('#copyLinkButton');
-const installButton = document.querySelector('#installButton');
+const installTriggers = [...document.querySelectorAll('.install-trigger')];
+const installHint = document.querySelector('#installHint');
 const toast = document.querySelector('#toast');
 let selectedLink = '';
 let selectedId = '';
 let deferredInstallPrompt;
+
+function showInstalledState() {
+  installTriggers.forEach(button => {
+    button.disabled = true;
+    button.textContent = 'Installed';
+  });
+  installHint.textContent = 'PingLink is installed on this device.';
+}
 
 function normalizeNumber(value) {
   let raw = value.trim();
@@ -61,7 +68,7 @@ function normalizeNumber(value) {
 }
 
 function getPayload() {
-  return { ...normalizeNumber(phoneInput.value), message: messageInput.value.trim() };
+  return normalizeNumber(phoneInput.value);
 }
 
 function makeCard(service) {
@@ -96,7 +103,6 @@ function updateState() {
   phoneField.classList.toggle('invalid', hasInput && !payload.valid && Boolean(payload.error));
   phoneError.textContent = hasInput ? payload.error : '';
   clearPhone.classList.toggle('hidden', !hasInput);
-  characterCount.textContent = `${messageInput.value.length} / 500`;
   readyLabel.textContent = payload.valid ? `Ready for ${payload.e164}` : 'Enter a number to activate';
   messengerGrid.querySelectorAll('button').forEach(button => { button.disabled = !payload.valid; });
 
@@ -154,7 +160,6 @@ function showToast(message) {
 }
 
 phoneInput.addEventListener('input', updateState);
-messageInput.addEventListener('input', updateState);
 clearPhone.addEventListener('click', () => {
   phoneInput.value = '';
   updateState();
@@ -165,18 +170,23 @@ copyLinkButton.addEventListener('click', copySelectedLink);
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  installButton.classList.remove('hidden');
+  installHint.textContent = 'Ready to install on this device.';
 });
-installButton.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = undefined;
-  installButton.classList.add('hidden');
-});
+
+installTriggers.forEach(button => button.addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = undefined;
+    return;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  showToast(isIos ? 'In Safari: Share → Add to Home Screen' : 'Use your browser menu → Install PingLink');
+}));
+
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = undefined;
-  installButton.classList.add('hidden');
+  showInstalledState();
   showToast('PingLink installed');
 });
 
@@ -185,3 +195,7 @@ if ('serviceWorker' in navigator) {
 }
 
 renderServices();
+
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+  showInstalledState();
+}

@@ -11,7 +11,7 @@ Supported launch targets:
 - Skype
 - SMS / the device's default Messages app
 
-Phone numbers and draft messages stay in the browser. The static site lives in `dist/` and can be served by any local web server.
+Phone numbers stay in the browser. The static site lives in `dist/` and can be served by any local web server.
 
 ## Preview locally
 
@@ -24,6 +24,5 @@ Then open `http://localhost:8080`.
 ## Notes
 
 - Use a full international number including the country code.
-- Prefilled messages are supported by WhatsApp, Telegram, and SMS.
 - Messenger apps may refuse a link when the number has no account or privacy settings prevent lookup.
 - Viber and Skype use app URI schemes and require a compatible installed client.
